@@ -67,6 +67,8 @@ Power BI (.pbix) ◀── SQL Server (vw_priority_targets & ROI) ◀───�
 
 ---
 
+Note:- To know more about this project open file 'Customer_Segmentation_RFM_ROI_Simulator_Case_Study'.
+
 ## 👤 Author
 
 **Nishant Kapoor**\

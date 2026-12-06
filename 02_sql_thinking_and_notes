@@ -1,0 +1,39 @@
+================================================================================
+SQL LAYER DESIGN NOTES & THINKING PERSPECTIVE
+Project : Customer Segmentation & Marketing ROI (Python -> SQL Server -> Power BI)
+SQL File: 02_customer_rfm_roi_analysis.sql
+Database: RetailRFM_DB
+================================================================================
+
+-> WHAT WE DID, WHY WE DID
+-----------------------------
+
+--> IN STEP 1 -> WE CREATED A DATABASE SPECIFICALLY FOR THIS PROJECT TO IMPORT OUR PRE-PROCESSED
+(.CSV) FILE I.E. customer_rfm_segment.csv INTO THE DATABASE RetailRFM_DB VIA SSMS Import Flat File AND ADJUSTED
+DATA TYPES WHERE NEEEDED (such as int for IDs/counts and string/varchar for RFM_Score)
+to prevent overflow or type issues.
+
+--> IN STEP 2 -> WE CREATED A SCALAR VALUE FUNCTION I.E. dbo.fn_get_action_priority WHICH WILL GROUP THE CUSTOMERS
+ON THE BASIS OF THIER SEGMENT I.E. 'Champions' ,'Loyal Customers', 'Can't Lose Them' ETC. THIS FUNCTION WILL PROVIDE
+DIFFERENT LABELS(Action_Priority) FOR CUSTOMERS SO THAT WE CAN TAKE ACTION FOR SPECIFIC GROUP OF CUSTOMERS. 
+THIS WILL HELP THE BUSINESS IN NOT LOSING THIER IMPORTANT PRECIOUS CUSTOMERS. 
+WE WILL USE THIS FUNCTION IN THE NEXT STEP.
+
+--> IN STEP 3 -> WE CREATED VIEW I.E. dbo.vw_segment_summary AND INSIDE THIS VIEW WE WILL USE OUR FUNCTION 
+dbo.fn_get_action_priority. SO INSIDE THIS VIEW WE CREATED A CTE (COMMON TABLE EXPRESSION) I.E. SegAgg. INSIDE THIS CTE 
+ON THE BASIS OF DIFFERENT SEGMENTS WE CREATED SOME OTHER MEASURES LIKE Customer_Count, Total_Revenue, Avg_Recency_Days, 
+Avg_Frequency, Avg_Monetary WHICH WILL HELP US IN FURTHER ANALYSIS. AFTER THAT WE USED THIS CTE TO FETCH THE REQUIRED 
+QUERIES. SO IN-SHORT THIS VIEW I.E. dbo.vw_segment_summary WILL PROVIDE US SUMMARY OF EACH SEGMENT ON THIS BASIS OF
+DIFFERENT IMPORTANT MEASURES USED IN RFM-ANALYSIS.
+
+--> IN STEP 4 -> WE CREATED ANOTHER VIEW I.E. dbo.vw_priority_targets TO FILTER OUT OUR IMPORTANT CUSTOMERS ON THE
+BASIS OF SEGMENT AND WE FETCHED THIER CustomerID, LastPurchaseDate, Segment, RFM_Score, Action_Priorty, Recency, 
+Frequency, Monetary. ALSO, WE USED A WINDOW FUNCTION (DENSE_RANK()) TO PROVIDE RANK TO EACH CUSTOMER. SO, THIS VIEW WILL
+PROVIDE THE SORTED THE RESULT OF IMPORTANT CUSTOMERS AND THIER INFORMATION. ALSO IT WILL ASSIGN RANK TO EACH CUSTOMER 
+PARTITION BY Segment ORDER BY Monetary DESC, Frequency DESC, Recency ASC.
+
+--> IN STEP 5 -> WE CREATED A STORED PROCEDURE TAKING @ScenarioName, @CostPerCustomer, AND @ExpectedConvRate 
+TO ESTIMATE Simulated_Budget, Expected_Campaign_Revenue, Expected_Net_Gain, AND Simulated_ROI_Pct, 
+FOLLOWED BY A TABLE STORING  Conservative, Base, AND Aggressive runs. THIS STORED PROCEDURE WILL HELP US TO ANSWER
+THE QUESTION LIKE ("what if we spend X per customer at Y% conversion?"). Note: All cost and conversion inputs 
+in this simulation are illustrative assumptions for scenario modeling.
